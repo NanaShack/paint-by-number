@@ -20,7 +20,24 @@ const store = {
   delProg(id) { localStorage.removeItem(LS_PROG + id); },
 };
 
-const puzzles = () => [...ARTS.map((a) => ({ ...a, builtin: true })), ...store.user()];
+// pictures/pictures.json に載っている画像(リポジトリに追加された絵柄)
+let repoPics = [];
+async function loadRepoPictures() {
+  try {
+    const res = await fetch('pictures/pictures.json', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const list = await res.json();
+    repoPics = (Array.isArray(list) ? list : []).filter((e) => e && e.file).map((e) => ({
+      id: 'pic:' + e.file,
+      title: e.title || e.file.replace(/\.[^.]+$/, ''),
+      colors: Math.min(24, Math.max(3, +e.colors || 12)),
+      detail: DETAILS[e.detail] ? e.detail : 'fine',
+      src: 'pictures/' + encodeURIComponent(e.file),
+      repo: true,
+    }));
+  } catch { /* 一覧が無くても動く */ }
+}
+const puzzles = () => [...ARTS.map((a) => ({ ...a, builtin: true })), ...repoPics, ...store.user()];
 const hash = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,8 +52,12 @@ async function sourceCanvas(p) {
     x.save(); x.scale(RES / 300, RES / 300); p.draw(x); x.restore();
   } else {
     const im = await loadImg(p.src);
-    c.width = im.width; c.height = im.height;
-    c.getContext('2d').drawImage(im, 0, 0);
+    const k = Math.min(1, RES / Math.max(im.width, im.height));
+    c.width = Math.max(1, Math.round(im.width * k));
+    c.height = Math.max(1, Math.round(im.height * k));
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(im, 0, 0, c.width, c.height);
   }
   return c;
 }
@@ -62,9 +83,10 @@ async function renderGallery() {
     card.querySelector('.ttl').textContent = p.title;
     const tc = card.querySelector('canvas');
     if (!done) tc.classList.add('gray');
-    sourceCanvas(p).then((src) => { tc.width = src.width; tc.height = src.height; tc.getContext('2d').drawImage(src, 0, 0); });
+    sourceCanvas(p).then((src) => { tc.width = src.width; tc.height = src.height; tc.getContext('2d').drawImage(src, 0, 0); })
+      .catch(() => { card.querySelector('.sub').textContent = '画像を読み込めません'; });
     card.onclick = () => openPuzzle(p);
-    if (!p.builtin) {
+    if (!p.builtin && !p.repo) {
       const del = document.createElement('button');
       del.className = 'del'; del.textContent = '✕'; del.title = '削除';
       del.onclick = (e) => {
@@ -148,6 +170,9 @@ async function openPuzzle(p) {
         { colors: p.colors, piece: d.piece, minArea: d.minArea, seed: hash(p.id) });
       cache.set(p.id, P);
     }
+  } catch {
+    alert('絵を読み込めませんでした');
+    return;
   } finally {
     $('#loading').classList.add('hidden');
   }
@@ -575,3 +600,4 @@ window.addEventListener('keydown', (e) => {
 
 window.__pbn = { get G() { return G; }, fillRegion, generate };
 renderGallery();
+loadRepoPictures().then(() => { if (repoPics.length && !G) renderGallery(); });
