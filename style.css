@@ -1,0 +1,153 @@
+:root {
+  --bg: #fbf7f1;
+  --ink: #2b2d42;
+  --sub: #7a7f93;
+  --card: #ffffff;
+  --accent: #ff6b6b;
+  --line: #e9e3da;
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overscroll-behavior: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+.view { min-height: 100dvh; }
+
+/* ===== ギャラリー ===== */
+.ghead { padding: 28px 20px 8px; text-align: center; }
+.ghead h1 { margin: 0; font-size: 30px; letter-spacing: .04em; }
+.ghead h1 span { color: var(--accent); }
+.ghead p { margin: 6px 0 0; color: var(--sub); font-size: 14px; }
+.grid {
+  display: grid; gap: 16px; padding: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  max-width: 980px; margin: 0 auto;
+}
+.card {
+  position: relative; background: var(--card); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 2px 10px rgba(60, 50, 30, .08); cursor: pointer;
+  transition: transform .15s, box-shadow .15s; border: none; padding: 0; text-align: left;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(60, 50, 30, .12); }
+.thumb { position: relative; aspect-ratio: 1; background: #f3efe8; display: grid; place-items: center; }
+.thumb canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumb canvas.gray { filter: grayscale(1) contrast(.45) brightness(1.35); }
+.badge {
+  position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+}
+.meta { padding: 10px 12px 12px; }
+.ttl { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub { color: var(--sub); font-size: 12px; margin-top: 2px; }
+.bar { height: 6px; background: #efe9e0; border-radius: 9px; margin-top: 8px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb36b, var(--accent)); border-radius: 9px; }
+.del {
+  position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%;
+  border: none; background: rgba(255, 255, 255, .9); font-size: 14px; line-height: 28px; padding: 0;
+}
+.card.new { display: grid; place-items: center; min-height: 200px; background: transparent; border: 2.5px dashed #d8cfc2; box-shadow: none; }
+.card.new .plus { text-align: center; color: var(--sub); font-weight: 700; }
+.card.new .plus b { display: block; font-size: 40px; color: var(--accent); line-height: 1.1; }
+.gfoot { text-align: center; color: var(--sub); font-size: 12px; padding: 10px 0 30px; }
+
+/* ===== プレイ画面 ===== */
+#play { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+.pbar {
+  display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.ib {
+  width: 40px; height: 40px; border-radius: 12px; border: none; background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .08); font-size: 18px; flex: none; user-select: none;
+}
+#back { font-size: 28px; line-height: 1; }
+.ib:active { transform: scale(.94); }
+.pinfo { flex: 1; min-width: 0; padding: 0 6px; }
+.ptitle { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prog { height: 6px; background: #efe9e0; border-radius: 9px; margin-top: 5px; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb36b, var(--accent)); transition: width .3s; }
+.pct { font-weight: 700; font-size: 13px; color: var(--sub); min-width: 38px; text-align: right; }
+#stage { position: relative; flex: 1; min-height: 0; background: #ebe7e0; overflow: hidden; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.tip {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  background: rgba(43, 45, 66, .82); color: #fff; font-size: 12px; padding: 6px 12px;
+  border-radius: 99px; pointer-events: none; white-space: nowrap;
+}
+.palette {
+  display: flex; gap: 10px; overflow-x: auto; padding: 12px 12px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: var(--bg); border-top: 1px solid var(--line); scrollbar-width: thin;
+}
+.sw {
+  position: relative; flex: none; width: 54px; height: 54px; border-radius: 50%;
+  background: var(--c); border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .18);
+  font-weight: 800; font-size: 18px; color: var(--tc, #fff); padding: 0; transition: transform .12s;
+}
+.sw .cnt {
+  position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 99px; background: #fff; color: var(--sub); font-size: 11px; line-height: 20px; font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+}
+.sw.sel { transform: scale(1.12); box-shadow: 0 0 0 3px var(--ink), 0 3px 8px rgba(0, 0, 0, .25); }
+.sw.fin { opacity: .45; }
+.sw.fin .num { visibility: hidden; }
+.sw.fin::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; color: var(--tc, #fff); }
+.sw.fin .cnt { display: none; }
+
+/* ===== ダイアログ等 ===== */
+dialog {
+  border: none; border-radius: 20px; padding: 0; width: min(420px, 92vw);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .25); color: var(--ink);
+}
+dialog::backdrop { background: rgba(30, 28, 40, .45); }
+dialog form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+dialog h2 { margin: 0; font-size: 18px; }
+.pick {
+  position: relative; display: grid; place-items: center; min-height: 160px; border: 2.5px dashed #d8cfc2;
+  border-radius: 14px; cursor: pointer; overflow: hidden; background: #faf7f2;
+}
+.pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pick canvas { max-width: 100%; max-height: 220px; display: none; }
+.pick.has canvas { display: block; }
+.pick.has span { display: none; }
+.pick span { color: var(--sub); font-weight: 700; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; }
+.field input[type=text], .field input:not([type]), .field select {
+  font: inherit; font-weight: 400; padding: 9px 11px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff;
+}
+.field input[type=range] { accent-color: var(--accent); }
+.note { margin: 0; font-size: 12px; color: var(--sub); }
+menu { display: flex; justify-content: flex-end; gap: 10px; margin: 4px 0 0; padding: 0; }
+.btn {
+  border: none; background: var(--accent); color: #fff; font-weight: 700; padding: 10px 18px;
+  border-radius: 12px; font-size: 15px;
+}
+.btn.ghost { background: #f1ece5; color: var(--ink); }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.overlay {
+  position: fixed; inset: 0; background: rgba(251, 247, 241, .86); display: grid; place-items: center;
+  z-index: 20; backdrop-filter: blur(3px); align-content: center; gap: 12px;
+}
+.overlay p { margin: 0; color: var(--sub); font-weight: 700; text-align: center; }
+.spinner {
+  width: 44px; height: 44px; border-radius: 50%; border: 5px solid #eadfd2; border-top-color: var(--accent);
+  animation: spin .8s linear infinite; margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.donebox {
+  background: #fff; border-radius: 22px; padding: 20px; text-align: center; width: min(420px, 92vw);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .18); animation: pop .45s cubic-bezier(.2, 1.6, .4, 1);
+}
+.donebox h2 { margin: 0 0 12px; font-size: 26px; color: var(--accent); }
+#donecv { width: 100%; height: auto; border-radius: 12px; image-rendering: auto; }
+.donebox .row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+#confetti i {
+  position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px;
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
